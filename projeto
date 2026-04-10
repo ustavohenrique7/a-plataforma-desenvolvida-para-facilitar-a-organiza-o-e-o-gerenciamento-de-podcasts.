@@ -1,0 +1,95 @@
+🚀 Estrutura do projeto
+podcast-manager/
+│
+├── src/
+│   ├── server.ts
+│   ├── routes.ts
+│   ├── controller/
+│   │   └── podcastController.ts
+│   ├── model/
+│   │   └── podcast.ts
+│
+├── package.json
+├── tsconfig.json
+📦 1. Instalar dependências
+
+No terminal:
+
+npm init -y
+npm install typescript ts-node @types/node
+npx tsc --init
+
+
+🧠 2. Modelo (podcast.ts)
+export interface Podcast {
+    id: number;
+    titulo: string;
+    episodio: string;
+    disponivel: boolean;
+}
+
+
+🎯 3. Controller (lógica)
+import { Podcast } from "../model/podcast";
+
+let podcasts: Podcast[] = [
+    { id: 1, titulo: "Tech Talk", episodio: "Node.js", disponivel: true },
+    { id: 2, titulo: "DevCast", episodio: "TypeScript", disponivel: false }
+];
+
+export function listarPodcasts(): Podcast[] {
+    return podcasts;
+}
+
+export function listarDisponiveis(): Podcast[] {
+    return podcasts.filter(p => p.disponivel);
+}
+
+export function adicionarPodcast(novo: Podcast) {
+    podcasts.push(novo);
+}
+
+
+🌐 4. Rotas (HTTP puro)
+import { IncomingMessage, ServerResponse } from "http";
+import { listarPodcasts, listarDisponiveis } from "./controller/podcastController";
+
+export function routes(req: IncomingMessage, res: ServerResponse) {
+    
+    if (req.url === "/podcasts" && req.method === "GET") {
+        const data = listarPodcasts();
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(data));
+    }
+
+    else if (req.url === "/podcasts/disponiveis" && req.method === "GET") {
+        const data = listarDisponiveis();
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(data));
+    }
+
+    else {
+        res.writeHead(404);
+        res.end("Rota não encontrada");
+    }
+}
+
+
+⚙️ 5. Servidor (server.ts)
+import http from "http";
+import { routes } from "./routes";
+
+const server = http.createServer((req, res) => {
+    routes(req, res);
+});
+
+server.listen(3000, () => {
+    console.log("Servidor rodando em http://localhost:3000");
+});
+
+
+▶️ 6. Rodar o projeto
+npx ts-node src/server.ts
+🔥 Testar no navegador ou Postman
+http://localhost:3000/podcasts
+http://localhost:3000/podcasts/disponiveis
